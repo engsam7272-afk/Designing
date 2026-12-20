@@ -1,0 +1,912 @@
+html_v2 = r'''<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>نظام التصميم الهيدروليكي والإنشائي للمنشآت المائية - v2 (مدمج مع لوحات التسليح A4)</title>
+<style>
+  :root {
+    --navy: #0f2942;
+    --navy-light: #1a3f63;
+    --accent: #0284c7;
+    --bg: #f1f5f9;
+    --card: #ffffff;
+    --text: #1e293b;
+    --muted: #64748b;
+    --border: #cbd5e1;
+    --pass: #15803d;
+    --pass-bg: #dcfce7;
+    --warn: #b45309;
+    --warn-bg: #fef3c7;
+    --fail: #b91c1c;
+    --fail-bg: #fee2e2;
+  }
+  * { box-sizing: border-box; font-family: "Segoe UI", Tahoma, Arial, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); line-height: 1.5; }
+  header {
+    background: var(--navy); color: #fff; padding: 14px 24px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+  }
+  header h1 { margin: 0; font-size: 1.2rem; }
+  header .sub { font-size: 0.84rem; color: #cbd5e1; }
+  .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  button, .btn {
+    background: var(--accent); color: #fff; border: none; padding: 8px 14px;
+    border-radius: 6px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
+    transition: opacity 0.15s;
+  }
+  button:hover { opacity: 0.9; }
+  .btn-secondary { background: var(--navy-light); }
+  .btn-success { background: var(--pass); }
+  .btn-danger { background: var(--fail); }
+  .btn-outline { background: transparent; color: var(--navy); border: 1px solid var(--navy); }
+  .container { max-width: 1320px; margin: 16px auto; padding: 0 16px; }
+  .toast {
+    position: fixed; bottom: 18px; left: 18px; background: var(--navy); color: #fff;
+    padding: 10px 18px; border-radius: 6px; font-size: 0.88rem; font-weight: 600;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.2); opacity: 0; pointer-events: none;
+    transition: opacity 0.25s; z-index: 9999;
+  }
+  .toast.show { opacity: 1; }
+  .tabs {
+    display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px;
+    background: var(--card); padding: 8px; border-radius: 8px; border: 1px solid var(--border);
+  }
+  .tab {
+    background: transparent; color: var(--text); padding: 8px 12px;
+    border-radius: 6px; font-weight: 600; font-size: 0.86rem;
+  }
+  .tab.active { background: var(--navy); color: #fff; }
+  .panel { display: none; }
+  .panel.active { display: block; }
+  .card {
+    background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+    padding: 16px; margin-bottom: 14px; box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .card h2 {
+    margin: 0 0 12px 0; font-size: 1.06rem; color: var(--navy);
+    border-bottom: 2px solid var(--bg); padding-bottom: 6px;
+  }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .field { display: flex; flex-direction: column; gap: 4px; }
+  .field label { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+  .field input, .field select {
+    padding: 7px 9px; border: 1px solid var(--border); border-radius: 5px;
+    font-size: 0.9rem; background: #fff; color: var(--text);
+  }
+  .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 10px; margin-bottom: 14px; }
+  .kpi {
+    background: var(--card); border: 1px solid var(--border); border-right: 4px solid var(--navy);
+    border-radius: 6px; padding: 10px 14px;
+  }
+  .kpi .lbl { font-size: 0.78rem; color: var(--muted); }
+  .kpi .val { font-size: 1.2rem; font-weight: 700; color: var(--navy); margin-top: 2px; }
+  .struct-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; }
+  .struct-card {
+    border: 1px solid var(--border); border-radius: 8px; padding: 12px; background: #fff;
+    cursor: pointer; transition: all 0.15s;
+  }
+  .struct-card:hover { border-color: var(--accent); background: #f8fafc; }
+  .struct-card.active { border: 2px solid var(--navy); background: #e0f2fe; }
+  .struct-card .st-title { font-weight: 700; color: var(--navy); font-size: 0.92rem; }
+  .struct-card .st-sub { font-size: 0.78rem; color: var(--muted); margin-top: 4px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.85rem; margin-top: 8px; }
+  th, td { border: 1px solid var(--border); padding: 7px 9px; text-align: right; }
+  th { background: var(--navy); color: #fff; font-weight: 600; }
+  tr:nth-child(even) td { background: #f8fafc; }
+  .badge {
+    display: inline-block; padding: 2px 8px; border-radius: 12px; font-size: 0.76rem; font-weight: 700;
+  }
+  .badge-pass { background: var(--pass-bg); color: var(--pass); }
+  .badge-warn { background: var(--warn-bg); color: var(--warn); }
+  .badge-fail { background: var(--fail-bg); color: var(--fail); }
+  .svg-box {
+    background: #fff; border: 1px solid var(--border); border-radius: 8px;
+    padding: 12px; overflow: auto; text-align: center;
+  }
+  .formula-box {
+    background: #f8fafc; border-right: 3px solid var(--accent); padding: 9px 12px;
+    margin: 8px 0; font-size: 0.86rem; border-radius: 4px;
+  }
+  .notice {
+    background: var(--warn-bg); color: #78350f; border: 1px solid #fcd34d;
+    padding: 9px 12px; border-radius: 6px; font-size: 0.83rem; margin-top: 10px;
+  }
+  /* A4 Sheet Preview Styling */
+  .a4-sheet {
+    width: 210mm; min-height: 297mm; margin: 0 auto; background: #fff;
+    border: 2px solid #0f2942; padding: 10mm; box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+    color: #000;
+  }
+  .a4-header {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 2px solid #0f2942; padding-bottom: 6px; margin-bottom: 10px;
+  }
+  .a4-title-block {
+    border: 1.5px solid #0f2942; margin-top: 10px; padding: 6px 10px;
+    display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 8px; font-size: 0.8rem;
+  }
+  @media print {
+    header, .tabs, .no-print, .toast { display: none !important; }
+    body { background: #fff; }
+    .container { max-width: none; margin: 0; padding: 0; }
+    body.print-a4 .panel { display: none !important; }
+    body.print-a4 #tab-a4 { display: block !important; }
+    body.print-a4 .card { border: none; box-shadow: none; padding: 0; margin: 0; }
+    body.print-a4 .a4-sheet { width: 100%; border: 1.5px solid #000; box-shadow: none; margin: 0; page-break-after: avoid; }
+    body.print-report .panel { display: block !important; page-break-after: always; }
+  }
+</style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<header>
+  <div>
+    <h1>نظام التصميم الهيدروليكي والإنشائي للمنشآت المائية — v2</h1>
+    <div class="sub">Egyptian Hydraulic &amp; Structural Design System | مدمج مع لوحات تفاصيل التسليح A4 لمختلف منشآت الري</div>
+  </div>
+  <div class="header-actions no-print">
+    <button class="btn-success" onclick="saveProject()">حفظ المشروع</button>
+    <button class="btn-secondary" onclick="printA4Sheet()">طباعة لوحة التسليح A4</button>
+    <button class="btn-secondary" onclick="printFullReport()">طباعة المذكرة الكاملة</button>
+    <button onclick="runAllCalculations()">إعادة الحساب</button>
+  </div>
+</header>
+
+<div class="container">
+  <div class="tabs no-print">
+    <button class="tab active" onclick="openTab('tab-dash', this)">لوحة التحكم والمنشآت</button>
+    <button class="tab" onclick="openTab('tab-inputs', this)">1. المدخلات</button>
+    <button class="tab" onclick="openTab('tab-hyd', this)">2. الهيدروليك</button>
+    <button class="tab" onclick="openTab('tab-geo', this)">3. الجيوتقنية والأساسات</button>
+    <button class="tab" onclick="openTab('tab-str', this)">4. الإنشائي والتسليح</button>
+    <button class="tab" onclick="openTab('tab-draw', this)">5. القطاع والتسليح (SVG/DXF)</button>
+    <button class="tab" onclick="openTab('tab-a4', this)">6. لوحة التسليح A4 (مدمجة)</button>
+    <button class="tab" onclick="openTab('tab-boq', this)">7. الكميات والتكلفة</button>
+    <button class="tab" onclick="openTab('tab-val', this)">8. المراجعة والكود</button>
+  </div>
+
+  <!-- Dashboard -->
+  <div id="tab-dash" class="panel active">
+    <div class="kpi-grid">
+      <div class="kpi"><div class="lbl">المنشأ النشط حالياً</div><div class="val" id="kpi-type" style="font-size:0.95rem;">Box Culvert</div></div>
+      <div class="kpi"><div class="lbl">السرعة الفعلية (m/s)</div><div class="val" id="kpi-vel">-</div></div>
+      <div class="kpi"><div class="lbl">إجهاد التربة (kN/m²)</div><div class="val" id="kpi-q">-</div></div>
+      <div class="kpi"><div class="lbl">الخرسانة المسلحة (m³)</div><div class="val" id="kpi-rc">-</div></div>
+      <div class="kpi"><div class="lbl">التكلفة التقديرية (EGP)</div><div class="val" id="kpi-cost">-</div></div>
+    </div>
+
+    <div class="card">
+      <h2>اختر نوع المنشأ المائي (دمج لوحات التسليح A4 لجميع المنشآت)</h2>
+      <div class="struct-grid" id="struct-cards">
+        <div class="struct-card active" onclick="selectStructure('box_culvert', this)">
+          <div class="st-title">1. بربخ / سحارة صندوقية (Box Culvert)</div>
+          <div class="st-sub">وحدة حساب كاملة + قطاع بالتسليح + لوحة A4 + جدول حديد</div>
+        </div>
+        <div class="struct-card" onclick="selectStructure('retaining_wall', this)">
+          <div class="st-title">2. حائط ساند (Retaining Wall)</div>
+          <div class="st-sub">حائط كابولي + لوحة تسليح A4 مدمجة</div>
+        </div>
+        <div class="struct-card" onclick="selectStructure('weir', this)">
+          <div class="st-title">3. هدار خرساني (Weir)</div>
+          <div class="st-sub">هدار مائي + لوحة تسليح A4 مدمجة</div>
+        </div>
+        <div class="struct-card" onclick="selectStructure('regulator', this)">
+          <div class="st-title">4. قنطرة / منشأ تحكم (Regulator)</div>
+          <div class="st-sub">بغال + بلاطة علوية + لوحة تسليح A4 مدمجة</div>
+        </div>
+        <div class="struct-card" onclick="selectStructure('bridge', this)">
+          <div class="st-title">5. كوبري خرساني على ترعة (Bridge)</div>
+          <div class="st-sub">بلاطة وكمرات وركائز + لوحة تسليح A4 مدمجة</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>بيانات المشروع النشط</h2>
+      <div class="grid">
+        <div class="field"><label>اسم المشروع</label><input id="proj_name" value="تصميم بربخ صندوقي مزدوج - ترعة فرعية"></div>
+        <div class="field"><label>الجهة المالكة</label><input id="proj_owner" value="وزارة الموارد المائية والري"></div>
+        <div class="field"><label>موقع المشروع</label><input id="proj_loc" value="مصر"></div>
+        <div class="field"><label>المهندس المصمم</label><input id="proj_eng" value="مهندس استشاري"></div>
+        <div class="field"><label>إصدار الكود المصري</label><input id="proj_code" value="ECP 203 / ECP 202"></div>
+        <div class="field"><label>تاريخ التصميم</label><input id="proj_date" type="date"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>المشروعات المحفوظة محلياً (مع دعم آمن للذاكرة المؤقتة)</h2>
+      <table id="saved-table">
+        <thead><tr><th>اسم المشروع</th><th>نوع المنشأ</th><th>التفاصيل</th><th>التاريخ</th><th>إجراء</th></tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="notice">ملاحظة تشغيل: تم تأمين التطبيق بحيث يعمل بدون أخطاء حتى لو كان <code>localStorage</code> مقيداً في المتصفح أو داخل معاينة Sandbox، كما تم استبدال النوافذ المنبثقة (<code>alert</code>) بإشعارات داخل الصفحة.</div>
+    </div>
+  </div>
+
+  <!-- Inputs -->
+  <div id="tab-inputs" class="panel">
+    <div class="card">
+      <h2>1. البيانات الهندسية والمناسيب (Geometry &amp; Levels)</h2>
+      <div class="grid">
+        <div class="field"><label>عدد الفتحات (n_cells)</label><input type="number" id="n_cells" value="2" min="1" step="1"></div>
+        <div class="field"><label>العرض الصافي للفتحة (m)</label><input type="number" id="B_cell" value="2.50" step="0.1"></div>
+        <div class="field"><label>الارتفاع الصافي للفتحة (m)</label><input type="number" id="H_cell" value="2.00" step="0.1"></div>
+        <div class="field"><label>طول المنشأ (m)</label><input type="number" id="L_culvert" value="12.00" step="0.5"></div>
+        <div class="field"><label>سمك البلاطة العلوية / التاج (m)</label><input type="number" id="t_top" value="0.30" step="0.05"></div>
+        <div class="field"><label>سمك البلاطة السفلية / القاعدة (m)</label><input type="number" id="t_bot" value="0.35" step="0.05"></div>
+        <div class="field"><label>سمك الحائط الخارجي / الجذع (m)</label><input type="number" id="t_wall_ext" value="0.30" step="0.05"></div>
+        <div class="field"><label>سمك الحائط الداخلي / البغلة (m)</label><input type="number" id="t_wall_int" value="0.25" step="0.05"></div>
+        <div class="field"><label>الشطف الداخلي Haunch (m)</label><input type="number" id="haunch" value="0.20" step="0.05"></div>
+        <div class="field"><label>منسوب الطريق GL_road (m)</label><input type="number" id="GL_road" value="10.00" step="0.1"></div>
+        <div class="field"><label>منسوب القاع بالمدخل IL_us (m)</label><input type="number" id="IL_us" value="6.00" step="0.05"></div>
+        <div class="field"><label>منسوب القاع بالمخرج IL_ds (m)</label><input type="number" id="IL_ds" value="5.94" step="0.05"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>2. البيانات الهيدروليكية (Hydraulics)</h2>
+      <div class="grid">
+        <div class="field"><label>التصرف التصميمي Q (m³/s)</label><input type="number" id="Q_design" value="18.00" step="0.5"></div>
+        <div class="field"><label>أقصى منسوب مياه أمامي HWL_us (m)</label><input type="number" id="HWL_us" value="8.20" step="0.05"></div>
+        <div class="field"><label>منسوب المياه الخلفي TWL_ds (m)</label><input type="number" id="TWL_ds" value="7.60" step="0.05"></div>
+        <div class="field"><label>معامل خشونة ماننج (n)</label><input type="number" id="n_manning" value="0.014" step="0.001"></div>
+        <div class="field"><label>معامل فاقد المدخل (Ke)</label><input type="number" id="Ke" value="0.50" step="0.05"></div>
+        <div class="field"><label>أدنى سرعة مسموحة (m/s)</label><input type="number" id="V_min" value="0.60" step="0.1"></div>
+        <div class="field"><label>أقصى سرعة مسموحة (m/s)</label><input type="number" id="V_max" value="3.00" step="0.1"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>3. التربة والأساسات والفرشة والإحلال (Geotechnical)</h2>
+      <div class="grid">
+        <div class="field"><label>نوع التأسيس</label>
+          <select id="foundation_type">
+            <option value="replacement" selected>إحلال (Replacement)</option>
+            <option value="direct">تأسيس مباشر (Direct)</option>
+            <option value="piles">خوازيق (Piles - أولي)</option>
+          </select>
+        </div>
+        <div class="field"><label>قدرة تحمل التربة q_all (kN/m²)</label><input type="number" id="q_all" value="150" step="5"></div>
+        <div class="field"><label>الوزن الحجمي للردم (kN/m³)</label><input type="number" id="gamma_soil" value="18.0" step="0.5"></div>
+        <div class="field"><label>زاوية الاحتكاك φ (درجة)</label><input type="number" id="phi_deg" value="30" step="1"></div>
+        <div class="field"><label>معامل الاحتكاك أسفل الأساس μ</label><input type="number" id="mu_friction" value="0.45" step="0.05"></div>
+        <div class="field"><label>منسوب المياه الجوفية GWL (m)</label><input type="number" id="GWL" value="7.00" step="0.1"></div>
+        <div class="field"><label>سمك خرسانة النظافة t_pc (m)</label><input type="number" id="t_pc" value="0.15" step="0.05"></div>
+        <div class="field"><label>رفرفة النظافة P_pc (m)</label><input type="number" id="proj_pc" value="0.15" step="0.05"></div>
+        <div class="field"><label>سمك طبقة الإحلال t_rep (m)</label><input type="number" id="t_rep" value="0.50" step="0.1"></div>
+        <div class="field"><label>رفرفة الإحلال P_rep (m)</label><input type="number" id="proj_rep" value="0.50" step="0.1"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>4. المواد وأحمال المرور والتسليح الافتراضي</h2>
+      <div class="grid">
+        <div class="field"><label>مقاومة الخرسانة fcu (MPa)</label><input type="number" id="fcu" value="30" step="5"></div>
+        <div class="field"><label>إجهاد الخضوع fy (MPa)</label><input type="number" id="fy" value="400" step="20"></div>
+        <div class="field"><label>الغطاء الخرساني cover (mm)</label><input type="number" id="cover" value="50" step="5"></div>
+        <div class="field"><label>وزن الخرسانة المسلحة (kN/m³)</label><input type="number" id="gamma_c" value="25.0" step="0.5"></div>
+        <div class="field"><label>حمل المرور المكافئ (kN/m²)</label><input type="number" id="q_traffic" value="20.0" step="1"></div>
+        <div class="field"><label>سمك الأسفلت (m)</label><input type="number" id="t_asphalt" value="0.10" step="0.02"></div>
+        <div class="field"><label>قطر التسليح الرئيسي (mm)</label><input type="number" id="bar_dia" value="16" step="2"></div>
+        <div class="field"><label>المسافة بين الأسياخ (mm)</label><input type="number" id="bar_spacing" value="125" step="25"></div>
+        <div class="field"><label>قطر التسليح الثانوي/التوزيع (mm)</label><input type="number" id="sec_dia" value="12" step="2"></div>
+        <div class="field"><label>مسافة الثانوي (mm)</label><input type="number" id="sec_spacing" value="150" step="25"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Hydraulics -->
+  <div id="tab-hyd" class="panel">
+    <div class="card">
+      <h2>نتائج التحليل الهيدروليكي (Hydraulic Analysis)</h2>
+      <div id="hyd-results"></div>
+      <div class="notice">تنبيه مرجعي: معادلات النحر المحلي (Local Scour) وحماية التكاسي يجب تأكيدها من أكواد الري والصرف المصرية المعتمدة لمشروعك.</div>
+    </div>
+  </div>
+
+  <!-- Geotechnical -->
+  <div id="tab-geo" class="panel">
+    <div class="card">
+      <h2>نتائج التحليل الجيوتقني والأساسات (Geotechnical &amp; Foundation)</h2>
+      <div id="geo-results"></div>
+    </div>
+  </div>
+
+  <!-- Structural -->
+  <div id="tab-str" class="panel">
+    <div class="card">
+      <h2>التحليل والتصميم الإنشائي والتسليح (Structural Design)</h2>
+      <div id="str-results"></div>
+    </div>
+  </div>
+
+  <!-- Drawings with Rebar -->
+  <div id="tab-draw" class="panel">
+    <div class="card">
+      <h2>القطاع العرضي الديناميكي بالتسليح (SVG + DXF)</h2>
+      <div class="header-actions no-print" style="margin-bottom:10px;">
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.88rem;font-weight:600;">
+          <input type="checkbox" id="toggle-rebar" checked onchange="drawActiveSVG()"> إظهار طبقة التسليح التفصيلية
+        </label>
+        <button onclick="downloadSVG()">تصدير SVG</button>
+        <button class="btn-secondary" onclick="downloadDXF()">تصدير DXF</button>
+      </div>
+      <div class="svg-box" id="svg-container"></div>
+    </div>
+  </div>
+
+  <!-- Integrated A4 Rebar Sheet -->
+  <div id="tab-a4" class="panel">
+    <div class="card">
+      <div class="header-actions no-print" style="margin-bottom:12px;">
+        <button class="btn-success" onclick="printA4Sheet()">طباعة / تصدير ورقة A4 كـ PDF</button>
+        <span style="font-size:0.84rem;color:var(--muted);align-self:center;">تتحدث هذه اللوحة تلقائياً عند تغيير نوع المنشأ أو الأبعاد أو أقطار التسليح.</span>
+      </div>
+      <div class="a4-sheet" id="a4-sheet-content"></div>
+    </div>
+  </div>
+
+  <!-- BOQ & Cost -->
+  <div id="tab-boq" class="panel">
+    <div class="card">
+      <h2>حصر الكميات (BOQ) والتكلفة التقديرية</h2>
+      <div class="grid" style="margin-bottom:12px;">
+        <div class="field"><label>نسبة المصروفات غير المباشرة والاحتياطي (%)</label><input type="number" id="contingency_pct" value="15" step="1" onchange="runAllCalculations()"></div>
+      </div>
+      <div id="boq-results"></div>
+      <div class="notice">تنبيه: الأسعار الافتراضية استرشادية فقط. يجب استبدالها بأسعار السوق الموثقة مع تاريخها ومصدرها قبل اعتماد الميزانية.</div>
+    </div>
+  </div>
+
+  <!-- Validation & Code -->
+  <div id="tab-val" class="panel">
+    <div class="card">
+      <h2>مصفوفة المراجعة والتحقق الهندسي والشفافية الكودية</h2>
+      <div id="val-results"></div>
+      <div class="notice">
+        <strong>تنويه الكود المصري (ECP 203 / ECP 202):</strong>
+        النتائج الإنشائية والجيوتقنية في هذه النسخة تمثل نموذجاً حسابياً استرشادياً مبسطاً (مثل ذراع عزم تقريبي وتحليل إطاري مبسط). لا يجوز اعتبار التصميم معتمداً نهائياً إلا بعد التحقق من نصوص وجداول الكود المصري المعتمد ومراجعة استشاري متخصص، وفحص القص الثاقب وعرض الشروخ (Crack Width) والترخيم بدقة.
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const DEFAULT_RATES = {
+  excavation: 85, replacement: 320, backfill: 75,
+  pc: 2100, rc: 5200, steel: 38000, waterproofing: 180, waterstop: 260
+};
+
+const STRUCT_NAMES = {
+  box_culvert: 'بربخ / سحارة صندوقية (Box Culvert)',
+  retaining_wall: 'حائط ساند كابولي (Retaining Wall)',
+  weir: 'هدار خرساني (Weir)',
+  regulator: 'قنطرة / منشأ تحكم (Regulator)',
+  bridge: 'كوبري خرساني على ترعة (Bridge)'
+};
+
+let activeStruct = 'box_culvert';
+let memoryProjects = [];
+let lastData = null;
+
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 2600);
+}
+
+function safeGetProjects() {
+  try {
+    const raw = window.localStorage.getItem('ehsds_v2_projects');
+    return raw ? JSON.parse(raw) : memoryProjects;
+  } catch (e) {
+    return memoryProjects;
+  }
+}
+
+function safeSetProjects(list) {
+  memoryProjects = list;
+  try {
+    window.localStorage.setItem('ehsds_v2_projects', JSON.stringify(list));
+  } catch (e) {
+    // Fallback silently to memoryProjects when sandbox blocks localStorage
+  }
+}
+
+function openTab(id, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  if (id === 'tab-draw') drawActiveSVG();
+  if (id === 'tab-a4') renderA4Sheet();
+}
+
+function selectStructure(type, cardEl) {
+  activeStruct = type;
+  document.querySelectorAll('.struct-card').forEach(c => c.classList.remove('active'));
+  if (cardEl) cardEl.classList.add('active');
+  document.getElementById('kpi-type').innerText = STRUCT_NAMES[type].split(' (')[0];
+  runAllCalculations();
+  showToast('تم تفعيل وحدة ولوحة التسليح A4 الخاصة بـ: ' + STRUCT_NAMES[type]);
+}
+
+function v(id) {
+  const el = document.getElementById(id);
+  return el ? (parseFloat(el.value) || 0) : 0;
+}
+
+function getInputs() {
+  return {
+    type: activeStruct,
+    n_cells: Math.max(1, Math.round(v('n_cells'))),
+    B_cell: v('B_cell'),
+    H_cell: v('H_cell'),
+    L_culvert: v('L_culvert'),
+    t_top: v('t_top'),
+    t_bot: v('t_bot'),
+    t_wall_ext: v('t_wall_ext'),
+    t_wall_int: v('t_wall_int'),
+    haunch: v('haunch'),
+    GL_road: v('GL_road'),
+    IL_us: v('IL_us'),
+    IL_ds: v('IL_ds'),
+    Q_design: v('Q_design'),
+    HWL_us: v('HWL_us'),
+    TWL_ds: v('TWL_ds'),
+    n_manning: v('n_manning'),
+    Ke: v('Ke'),
+    V_min: v('V_min'),
+    V_max: v('V_max'),
+    foundation_type: document.getElementById('foundation_type').value,
+    q_all: v('q_all'),
+    gamma_soil: v('gamma_soil'),
+    phi_deg: v('phi_deg'),
+    mu_friction: v('mu_friction'),
+    GWL: v('GWL'),
+    t_pc: v('t_pc'),
+    proj_pc: v('proj_pc'),
+    t_rep: v('t_rep'),
+    proj_rep: v('proj_rep'),
+    fcu: v('fcu'),
+    fy: v('fy'),
+    cover: v('cover'),
+    gamma_c: v('gamma_c'),
+    q_traffic: v('q_traffic'),
+    t_asphalt: v('t_asphalt'),
+    bar_dia: v('bar_dia'),
+    bar_spacing: v('bar_spacing'),
+    sec_dia: v('sec_dia'),
+    sec_spacing: v('sec_spacing'),
+    contingency_pct: v('contingency_pct')
+  };
+}
+
+function badge(status, text) {
+  const cls = status === 'pass' ? 'badge-pass' : (status === 'warn' ? 'badge-warn' : 'badge-fail');
+  return `<span class="badge ${cls}">${text}</span>`;
+}
+
+function runAllCalculations() {
+  const d = getInputs();
+  const g = 9.81;
+  const B_out = d.n_cells * d.B_cell + 2 * d.t_wall_ext + (d.n_cells - 1) * d.t_wall_int;
+  const H_out = d.H_cell + d.t_top + d.t_bot;
+  const H_fill = d.GL_road - (d.IL_us + d.H_cell + d.t_top);
+  const S0 = Math.max(0.0001, (d.IL_us - d.IL_ds) / Math.max(0.1, d.L_culvert));
+  const y_us = Math.max(0, d.HWL_us - d.IL_us);
+  const y_eff = Math.min(d.H_cell, Math.max(0.1, y_us));
+
+  // Hydraulics
+  const A1 = d.B_cell * y_eff;
+  const P1 = d.B_cell + 2 * y_eff;
+  const Rh = A1 / P1;
+  const A_tot = d.n_cells * A1;
+  const Q_manning = d.n_cells * (1 / d.n_manning) * A1 * Math.pow(Rh, 2/3) * Math.sqrt(S0);
+  const V_act = d.Q_design / Math.max(0.01, A_tot);
+  const vh = (V_act * V_act) / (2 * g);
+  const he = d.Ke * vh, ho = 1.0 * vh;
+  const hf = Math.pow((d.n_manning * V_act) / Math.pow(Rh, 2/3), 2) * d.L_culvert;
+  const hL = he + hf + ho;
+  const velStatus = (V_act >= d.V_min && V_act <= d.V_max) ? 'pass' : 'fail';
+  const capStatus = (Q_manning >= d.Q_design) ? 'pass' : 'warn';
+
+  document.getElementById('kpi-vel').innerText = V_act.toFixed(2);
+  document.getElementById('hyd-results').innerHTML = `
+    <div class="formula-box">
+      <strong>الميل الطولي:</strong> S₀ = <b>${S0.toFixed(5)}</b> |
+      <strong>سمك الردم:</strong> H_fill = <b>${H_fill.toFixed(2)} m</b> |
+      <strong>التصرف التصميمي:</strong> Q = <b>${d.Q_design.toFixed(2)} m³/s</b>
+    </div>
+    <table>
+      <thead><tr><th>البند الهيدروليكي</th><th>القيمة</th><th>الوحدة</th><th>الحالة</th></tr></thead>
+      <tbody>
+        <tr><td>عمق المياه الفعلي (y)</td><td>${y_eff.toFixed(2)}</td><td>m</td><td>${badge('pass','محسوب')}</td></tr>
+        <tr><td>المساحة المائية الكلية (A_total)</td><td>${A_tot.toFixed(2)}</td><td>m²</td><td>${badge('pass','محسوب')}</td></tr>
+        <tr><td>سعة ماننج الإجمالية (Q_manning)</td><td>${Q_manning.toFixed(2)}</td><td>m³/s</td><td>${badge(capStatus, capStatus==='pass'?'كافية':'مراجعة')}</td></tr>
+        <tr><td>السرعة الفعلية (V_actual)</td><td>${V_act.toFixed(2)}</td><td>m/s</td><td>${badge(velStatus, velStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+        <tr><td>إجمالي الفواقد (h_e + h_f + h_o)</td><td><b>${hL.toFixed(3)}</b></td><td>m</td><td>${badge('pass','محسوب')}</td></tr>
+      </tbody>
+    </table>`;
+
+  // Geotechnical
+  const phiRad = d.phi_deg * Math.PI / 180;
+  const Ka = Math.pow(Math.tan(Math.PI/4 - phiRad/2), 2);
+  const w_top_slab = d.gamma_c * d.t_top;
+  const w_bot_slab = d.gamma_c * d.t_bot;
+  const w_walls = d.gamma_c * d.H_cell * (2 * d.t_wall_ext + (d.n_cells - 1) * d.t_wall_int) / B_out;
+  const w_fill = Math.max(0, H_fill) * d.gamma_soil;
+  const w_asph = d.t_asphalt * 22.0;
+  const w_vert = w_top_slab + w_bot_slab + w_walls + w_fill + w_asph + d.q_traffic;
+  const B_eff = (d.foundation_type === 'replacement') ? (B_out + 2 * d.proj_rep + d.t_rep) : (B_out + 2 * d.proj_pc);
+  const q_actual = w_vert * (B_out / B_eff);
+  const IL_bot = d.IL_us - d.t_bot;
+  const h_uplift = Math.max(0, d.GWL - IL_bot);
+  const u_base = 10.0 * h_uplift;
+  const W_empty = (w_top_slab + w_bot_slab + w_walls + w_fill) * B_out;
+  const U_total = u_base * B_out;
+  const FOS_uplift = U_total > 0 ? (W_empty / U_total) : 99;
+  const bearingStatus = q_actual <= d.q_all ? 'pass' : 'fail';
+  const upliftStatus = FOS_uplift >= 1.2 ? 'pass' : (U_total === 0 ? 'pass' : 'fail');
+
+  document.getElementById('kpi-q').innerText = q_actual.toFixed(1);
+  document.getElementById('geo-results').innerHTML = `
+    <div class="formula-box">
+      <strong>K_a (Rankine):</strong> <b>${Ka.toFixed(3)}</b> |
+      <strong>B_out:</strong> <b>${B_out.toFixed(2)} m</b> |
+      <strong>B_eff للتأسيس:</strong> <b>${B_eff.toFixed(2)} m</b>
+    </div>
+    <table>
+      <thead><tr><th>البند الجيوتقني</th><th>القيمة</th><th>الحد المسموح</th><th>الحالة</th></tr></thead>
+      <tbody>
+        <tr><td>الإجهاد أسفل الأساس (q_actual)</td><td>${q_actual.toFixed(1)} kN/m²</td><td>≤ ${d.q_all} kN/m²</td><td>${badge(bearingStatus, bearingStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+        <tr><td>نسبة الاستغلال</td><td>${((q_actual/Math.max(1,d.q_all))*100).toFixed(1)}%</td><td>≤ 100%</td><td>${badge(bearingStatus, bearingStatus==='pass'?'آمن':'مرتفع')}</td></tr>
+        <tr><td>معامل الأمان ضد الطفو</td><td>${FOS_uplift > 50 ? 'لا يوجد رفع' : FOS_uplift.toFixed(2)}</td><td>≥ 1.20</td><td>${badge(upliftStatus, upliftStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+      </tbody>
+    </table>`;
+
+  // Structural
+  const w_u_top = 1.4 * (w_top_slab + w_fill + w_asph) + 1.6 * d.q_traffic;
+  const L_eff = d.B_cell + 0.5 * (d.t_wall_ext + (d.n_cells > 1 ? d.t_wall_int : d.t_wall_ext));
+  const M_u_top = (w_u_top * L_eff * L_eff) / 10.0;
+  const Q_u_top = (w_u_top * L_eff) / 2.0;
+  const d_eff_mm = d.t_top * 1000 - d.cover - d.bar_dia / 2;
+  const As_req = (M_u_top * 1e6) / (0.87 * d.fy * Math.max(10, 0.826 * d_eff_mm));
+  const As_min = Math.max(0.0015 * 1000 * d_eff_mm, 0.225 * Math.sqrt(d.fcu) / d.fy * 1000 * d_eff_mm);
+  const As_bar = Math.PI * d.bar_dia * d.bar_dia / 4;
+  const As_prov = (1000 / Math.max(50, d.bar_spacing)) * As_bar;
+  const q_shear = (Q_u_top * 1000) / (1000 * Math.max(10, d_eff_mm));
+  const q_cu = 0.24 * Math.sqrt(d.fcu / 1.5);
+  const asStatus = As_prov >= Math.max(As_req, As_min) ? 'pass' : 'fail';
+  const shearStatus = q_shear <= q_cu ? 'pass' : 'warn';
+
+  document.getElementById('str-results').innerHTML = `
+    <div class="formula-box">
+      <strong>w_u (البلاطة العلوية):</strong> <b>${w_u_top.toFixed(1)} kN/m²</b> |
+      <strong>M_u:</strong> <b>${M_u_top.toFixed(1)} kN·m/m</b> |
+      <strong>d:</strong> <b>${d_eff_mm.toFixed(0)} mm</b>
+    </div>
+    <table>
+      <thead><tr><th>البند الإنشائي</th><th>القيمة</th><th>المقارنة</th><th>الحالة</th></tr></thead>
+      <tbody>
+        <tr><td>التسليح المطلوب (As_req)</td><td>${As_req.toFixed(0)} mm²/m</td><td>استرشادي (تقريبي)</td><td>-</td></tr>
+        <tr><td>الحد الأدنى (As_min)</td><td>${As_min.toFixed(0)} mm²/m</td><td>حسب القطاع</td><td>-</td></tr>
+        <tr><td>التسليح الموفر (Φ${d.bar_dia}@${d.bar_spacing}mm)</td><td><b>${As_prov.toFixed(0)} mm²/m</b></td><td>≥ ${Math.max(As_req, As_min).toFixed(0)}</td><td>${badge(asStatus, asStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+        <tr><td>إجهاد القص (q_u / q_cu)</td><td>${q_shear.toFixed(2)} / ${q_cu.toFixed(2)} MPa</td><td>بدون كانات</td><td>${badge(shearStatus, shearStatus==='pass'?'آمن':'يحتاج كانات')}</td></tr>
+      </tbody>
+    </table>`;
+
+  // BOQ
+  const A_rc_sec = (B_out * H_out) - (d.n_cells * d.B_cell * d.H_cell);
+  const vol_rc = Math.max(5, A_rc_sec * d.L_culvert);
+  const vol_pc = (B_out + 2 * d.proj_pc) * d.t_pc * d.L_culvert;
+  const vol_rep = d.foundation_type === 'replacement' ? (B_out + 2 * d.proj_rep) * d.t_rep * d.L_culvert : 0;
+  const vol_exc = (B_out + 2 * Math.max(d.proj_pc, d.proj_rep) + 1.0) * (H_out + Math.max(0, H_fill) + d.t_pc + (d.foundation_type==='replacement'?d.t_rep:0)) * d.L_culvert;
+  const vol_backfill = Math.max(0, vol_exc - vol_rc - vol_pc - vol_rep);
+  const steel_ton = vol_rc * 0.11;
+  const area_wp = (B_out + 2 * H_out) * d.L_culvert;
+  const len_ws = 2 * (B_out + 2 * H_out);
+
+  const items = [
+    ['الحفر للأساسات والمنشأ', 'm³', vol_exc, DEFAULT_RATES.excavation],
+    ['طبقة الإحلال أسفل النظافة', 'm³', vol_rep, DEFAULT_RATES.replacement],
+    ['الردم المختار', 'm³', vol_backfill, DEFAULT_RATES.backfill],
+    ['خرسانة النظافة', 'm³', vol_pc, DEFAULT_RATES.pc],
+    ['الخرسانة المسلحة', 'm³', vol_rc, DEFAULT_RATES.rc],
+    ['حديد التسليح (معدل مبدئي 110 كجم/م³)', 'ton', steel_ton, DEFAULT_RATES.steel],
+    ['العزل المائي', 'm²', area_wp, DEFAULT_RATES.waterproofing],
+    ['شريط منع النفاذ Waterstop', 'm', len_ws, DEFAULT_RATES.waterstop]
+  ];
+  let directTotal = 0;
+  const rows = items.map((it, idx) => {
+    const tot = it[2] * it[3]; directTotal += tot;
+    return `<tr><td>${idx+1}</td><td>${it[0]}</td><td>${it[1]}</td><td>${it[2].toFixed(2)}</td><td>${it[3].toLocaleString('en-US')}</td><td>${Math.round(tot).toLocaleString('en-US')}</td></tr>`;
+  }).join('');
+  const grandTotal = directTotal * (1 + d.contingency_pct / 100);
+
+  document.getElementById('kpi-rc').innerText = vol_rc.toFixed(1);
+  document.getElementById('kpi-cost').innerText = Math.round(grandTotal).toLocaleString('en-US');
+  document.getElementById('boq-results').innerHTML = `
+    <table>
+      <thead><tr><th>م</th><th>وصف البند</th><th>الوحدة</th><th>الكمية</th><th>السعر (ج.م)</th><th>الإجمالي (ج.م)</th></tr></thead>
+      <tbody>
+        ${rows}
+        <tr><td colspan="5"><strong>الإجمالي المباشر</strong></td><td><strong>${Math.round(directTotal).toLocaleString('en-US')}</strong></td></tr>
+        <tr><td colspan="5"><strong>الإجمالي شامل الاحتياطي (${d.contingency_pct}%)</strong></td><td><strong>${Math.round(grandTotal).toLocaleString('en-US')}</strong></td></tr>
+      </tbody>
+    </table>`;
+
+  // Validation
+  document.getElementById('val-results').innerHTML = `
+    <table>
+      <thead><tr><th>المراجعة</th><th>المحسوب</th><th>الحد المسموح</th><th>حالة التوثيق الكودي</th><th>الحالة</th></tr></thead>
+      <tbody>
+        <tr><td>السرعة الهيدروليكية</td><td>${V_act.toFixed(2)} m/s</td><td>${d.V_min} – ${d.V_max}</td><td>معادلة ماننج (تحقق مرجعي)</td><td>${badge(velStatus, velStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+        <tr><td>قدرة تحمل التربة</td><td>${q_actual.toFixed(1)} kN/m²</td><td>≤ ${d.q_all}</td><td>استرشادي — تحقق من ECP 202</td><td>${badge(bearingStatus, bearingStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+        <tr><td>الأمان ضد الطفو</td><td>${FOS_uplift > 50 ? 'آمن' : FOS_uplift.toFixed(2)}</td><td>≥ 1.20</td><td>استرشادي — تحقق من ECP 202</td><td>${badge(upliftStatus, upliftStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+        <tr><td>التسليح الرئيسي</td><td>${As_prov.toFixed(0)} mm²/m</td><td>≥ ${Math.max(As_req, As_min).toFixed(0)}</td><td>تقريبي — تحقق من ECP 203</td><td>${badge(asStatus, asStatus==='pass'?'مطابق':'غير مطابق')}</td></tr>
+        <tr><td>مقاومة القص</td><td>${q_shear.toFixed(2)} MPa</td><td>≤ ${q_cu.toFixed(2)}</td><td>تقريبي — تحقق من ECP 203</td><td>${badge(shearStatus, shearStatus==='pass'?'مطابق':'مراجعة')}</td></tr>
+      </tbody>
+    </table>`;
+
+  lastData = { d, B_out, H_out, H_fill, As_req, As_prov };
+  drawActiveSVG();
+  renderA4Sheet();
+}
+
+function buildSvgMarkup(forA4 = false) {
+  if (!lastData) return '';
+  const { d, B_out, H_out, H_fill } = lastData;
+  const showRebar = forA4 ? true : document.getElementById('toggle-rebar').checked;
+
+  // Box Culvert SVG with Rebar Layer
+  if (d.type === 'box_culvert') {
+    const scale = forA4 ? 52 : 68;
+    const pad = 55;
+    const fillPx = Math.min(2.2, Math.max(0.2, H_fill)) * scale * 0.65;
+    const pcPx = d.t_pc * scale;
+    const repPx = d.foundation_type === 'replacement' ? Math.min(0.8, d.t_rep) * scale : 0;
+    const W = B_out * scale + pad * 2;
+    const H = fillPx + H_out * scale + pcPx + repPx + pad * 2;
+    const x0 = pad, yRoad = pad, yTop = yRoad + fillPx, yBot = yTop + H_out * scale;
+    const covPx = Math.max(5, d.cover / 1000 * scale * 1.8); // visually legible cover
+
+    let cells = '';
+    let rebar = '';
+    let cx = x0 + d.t_wall_ext * scale;
+    for (let i = 0; i < d.n_cells; i++) {
+      cells += `<rect x="${cx}" y="${yTop + d.t_top*scale}" width="${d.B_cell*scale}" height="${d.H_cell*scale}" fill="#e0f2fe" stroke="#0f2942" stroke-width="1.5"/>`;
+      cells += `<text x="${cx + (d.B_cell*scale)/2}" y="${yTop + d.t_top*scale + (d.H_cell*scale)/2}" text-anchor="middle" font-size="11" fill="#0f2942">${d.B_cell}×${d.H_cell}m</text>`;
+      // Haunches
+      const hpx = Math.max(6, d.haunch * scale);
+      const tx = cx, bx = cx + d.B_cell * scale, ty = yTop + d.t_top * scale, by = ty + d.H_cell * scale;
+      rebar += `<line x1="${tx}" y1="${ty+hpx}" x2="${tx+hpx}" y2="${ty}" stroke="#dc2626" stroke-width="1.6"/>`;
+      rebar += `<line x1="${bx-hpx}" y1="${ty}" x2="${bx}" y2="${ty+hpx}" stroke="#dc2626" stroke-width="1.6"/>`;
+      rebar += `<line x1="${tx}" y1="${by-hpx}" x2="${tx+hpx}" y2="${by}" stroke="#dc2626" stroke-width="1.6"/>`;
+      rebar += `<line x1="${bx-hpx}" y1="${by}" x2="${bx}" y2="${by-hpx}" stroke="#dc2626" stroke-width="1.6"/>`;
+      cx += (d.B_cell + d.t_wall_int) * scale;
+    }
+
+    if (showRebar) {
+      // Top slab top/bot bars
+      rebar += `<line x1="${x0+covPx}" y1="${yTop+covPx}" x2="${x0+B_out*scale-covPx}" y2="${yTop+covPx}" stroke="#b91c1c" stroke-width="2.2"/>`;
+      rebar += `<line x1="${x0+covPx}" y1="${yTop+d.t_top*scale-covPx}" x2="${x0+B_out*scale-covPx}" y2="${yTop+d.t_top*scale-covPx}" stroke="#b91c1c" stroke-width="2"/>`;
+      // Bottom slab top/bot bars
+      rebar += `<line x1="${x0+covPx}" y1="${yBot-d.t_bot*scale+covPx}" x2="${x0+B_out*scale-covPx}" y2="${yBot-d.t_bot*scale+covPx}" stroke="#b91c1c" stroke-width="2"/>`;
+      rebar += `<line x1="${x0+covPx}" y1="${yBot-covPx}" x2="${x0+B_out*scale-covPx}" y2="${yBot-covPx}" stroke="#b91c1c" stroke-width="2.2"/>`;
+      // Outer walls vertical bars
+      rebar += `<line x1="${x0+covPx}" y1="${yTop+covPx}" x2="${x0+covPx}" y2="${yBot-covPx}" stroke="#1d4ed8" stroke-width="2.2"/>`;
+      rebar += `<line x1="${x0+d.t_wall_ext*scale-covPx}" y1="${yTop+covPx}" x2="${x0+d.t_wall_ext*scale-covPx}" y2="${yBot-covPx}" stroke="#1d4ed8" stroke-width="1.8"/>`;
+      rebar += `<line x1="${x0+B_out*scale-covPx}" y1="${yTop+covPx}" x2="${x0+B_out*scale-covPx}" y2="${yBot-covPx}" stroke="#1d4ed8" stroke-width="2.2"/>`;
+      rebar += `<line x1="${x0+B_out*scale-d.t_wall_ext*scale+covPx}" y1="${yTop+covPx}" x2="${x0+B_out*scale-d.t_wall_ext*scale+covPx}" y2="${yBot-covPx}" stroke="#1d4ed8" stroke-width="1.8"/>`;
+      // Dots for secondary distribution bars
+      const nDots = Math.max(4, Math.floor(B_out * 3));
+      for (let k = 1; k < nDots; k++) {
+        const dx = x0 + (B_out * scale * k / nDots);
+        rebar += `<circle cx="${dx}" cy="${yTop+covPx+3}" r="2" fill="#0f2942"/>`;
+        rebar += `<circle cx="${dx}" cy="${yBot-covPx-3}" r="2" fill="#0f2942"/>`;
+      }
+      // Callout labels
+      rebar += `<text x="${x0+B_out*scale+8}" y="${yTop+covPx+4}" font-size="10" fill="#b91c1c" font-weight="bold">Φ${d.bar_dia}@${d.bar_spacing}</text>`;
+      rebar += `<text x="${x0+B_out*scale+8}" y="${yBot-covPx+4}" font-size="10" fill="#b91c1c" font-weight="bold">Φ${d.bar_dia}@${d.bar_spacing}</text>`;
+    }
+
+    const repSvg = (d.foundation_type === 'replacement' && d.t_rep > 0)
+      ? `<rect x="${x0-d.proj_rep*scale}" y="${yBot+pcPx}" width="${(B_out+2*d.proj_rep)*scale}" height="${repPx}" fill="#e7e5e4" stroke="#57534e"/>`
+      : '';
+
+    return `<svg id="${forA4?'a4-svg':'culvert-svg'}" xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 ${W+85} ${H}">
+      <rect width="100%" height="100%" fill="#ffffff"/>
+      <rect x="${x0-15}" y="${yRoad}" width="${B_out*scale+30}" height="${fillPx}" fill="#fef3c7" stroke="#d97706" stroke-dasharray="4"/>
+      <text x="${x0+B_out*scale/2}" y="${yRoad-8}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2942">منسوب الطريق GL = ${d.GL_road.toFixed(2)} m</text>
+      <rect x="${x0}" y="${yTop}" width="${B_out*scale}" height="${H_out*scale}" fill="#cbd5e1" stroke="#0f2942" stroke-width="2"/>
+      ${cells}
+      ${rebar}
+      <rect x="${x0-d.proj_pc*scale}" y="${yBot}" width="${(B_out+2*d.proj_pc)*scale}" height="${pcPx}" fill="#94a3b8" stroke="#334155"/>
+      ${repSvg}
+      <text x="${x0+B_out*scale/2}" y="${H-14}" text-anchor="middle" font-size="11" font-weight="bold" fill="#0f2942">B_out = ${B_out.toFixed(2)} m | ${d.n_cells} فتحة | أحمر: رئيسي/شطف | أزرق: رأسي حوائط | نقاط: توزيع</text>
+    </svg>`;
+  }
+
+  // Generic Schematic + Rebar Layer for Retaining Wall / Weir / Regulator / Bridge
+  const title = STRUCT_NAMES[d.type];
+  return `<svg id="${forA4?'a4-svg':'culvert-svg'}" xmlns="http://www.w3.org/2000/svg" width="100%" viewBox="0 0 640 280">
+    <rect width="100%" height="100%" fill="#ffffff"/>
+    <text x="320" y="24" text-anchor="middle" font-size="14" font-weight="bold" fill="#0f2942">قطاع نمطي وتفاصيل تسليح مبدئية — ${title}</text>
+    ${d.type === 'retaining_wall' ? `
+      <polygon points="180,220 460,220 460,185 300,185 280,55 245,55 235,185 180,185" fill="#cbd5e1" stroke="#0f2942" stroke-width="2"/>
+      <line x1="274" y1="62" x2="290" y2="210" stroke="#b91c1c" stroke-width="2.5"/>
+      <line x1="250" y1="62" x2="242" y2="195" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="188" y1="212" x2="452" y2="212" stroke="#b91c1c" stroke-width="2.5"/>
+      <line x1="188" y1="192" x2="452" y2="192" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="470" y="212" font-size="11" fill="#b91c1c">Φ${d.bar_dia}@${d.bar_spacing}</text>
+    ` : d.type === 'weir' ? `
+      <polygon points="120,220 520,220 520,175 400,175 310,95 230,95 190,175 120,175" fill="#cbd5e1" stroke="#0f2942" stroke-width="2"/>
+      <path d="M130,210 L510,210 M130,185 L195,185 L235,105 L305,105 L395,185 L510,185" fill="none" stroke="#b91c1c" stroke-width="2.2"/>
+      <text x="320" y="250" text-anchor="middle" font-size="11" fill="#0f2942">تسليح علوي وسفلي للفرشة وجسم الهدار — Φ${d.bar_dia}@${d.bar_spacing}</text>
+    ` : `
+      <rect x="110" y="80" width="420" height="32" fill="#cbd5e1" stroke="#0f2942" stroke-width="2"/>
+      <rect x="140" y="112" width="38" height="105" fill="#cbd5e1" stroke="#0f2942" stroke-width="2"/>
+      <rect x="301" y="112" width="38" height="105" fill="#cbd5e1" stroke="#0f2942" stroke-width="2"/>
+      <rect x="462" y="112" width="38" height="105" fill="#cbd5e1" stroke="#0f2942" stroke-width="2"/>
+      <line x1="118" y1="88" x2="522" y2="88" stroke="#b91c1c" stroke-width="2.2"/>
+      <line x1="118" y1="104" x2="522" y2="104" stroke="#b91c1c" stroke-width="2.2"/>
+      <line x1="150" y1="115" x2="150" y2="212" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="312" y1="115" x2="312" y2="212" stroke="#1d4ed8" stroke-width="2"/>
+      <line x1="472" y1="115" x2="472" y2="212" stroke="#1d4ed8" stroke-width="2"/>
+      <text x="320" y="250" text-anchor="middle" font-size="11" fill="#0f2942">بلاطة علوية + بغال/ركائز — الرئيسي Φ${d.bar_dia}@${d.bar_spacing} | التوزيع Φ${d.sec_dia}@${d.sec_spacing}</text>
+    `}
+  </svg>`;
+}
+
+function drawActiveSVG() {
+  document.getElementById('svg-container').innerHTML = buildSvgMarkup(false);
+}
+
+function renderA4Sheet() {
+  if (!lastData) return;
+  const { d, B_out, H_out } = lastData;
+  const pName = document.getElementById('proj_name').value;
+  const pOwner = document.getElementById('proj_owner').value;
+  const pEng = document.getElementById('proj_eng').value;
+  const pCode = document.getElementById('proj_code').value;
+  const pDate = document.getElementById('proj_date').value || new Date().toISOString().slice(0,10);
+
+  const bbsRows = d.type === 'box_culvert' ? `
+    <tr><td>R1</td><td>البلاطة العلوية (رئيسي علوي/سفلي)</td><td>Φ${d.bar_dia}</td><td>${d.bar_spacing}</td><td>${(B_out - 2*d.cover/1000).toFixed(2)}</td><td>مستقيم بخطاف</td></tr>
+    <tr><td>R2</td><td>البلاطة السفلية (رئيسي علوي/سفلي)</td><td>Φ${d.bar_dia}</td><td>${d.bar_spacing}</td><td>${(B_out - 2*d.cover/1000).toFixed(2)}</td><td>مستقيم بخطاف</td></tr>
+    <tr><td>R3</td><td>الحوائط الخارجية (رأسي)</td><td>Φ${d.bar_dia}</td><td>${d.bar_spacing}</td><td>${(H_out - 2*d.cover/1000).toFixed(2)}</td><td>رأسي متداخل</td></tr>
+    <tr><td>R4</td><td>حديد توزيع وثانوي (طولي)</td><td>Φ${d.sec_dia}</td><td>${d.sec_spacing}</td><td>${d.L_culvert.toFixed(2)}</td><td>مستقيم</td></tr>
+    <tr><td>R5</td><td>حديد الشطف الداخلي (Haunch)</td><td>Φ${d.sec_dia}</td><td>${d.bar_spacing}</td><td>${(Math.SQRT2*d.haunch + 0.80).toFixed(2)}</td><td>مائل بأطراف</td></tr>
+  ` : `
+    <tr><td>R1</td><td>التسليح الرئيسي (عنصر أفقي / قاعدة)</td><td>Φ${d.bar_dia}</td><td>${d.bar_spacing}</td><td>حسب التصميم النهائي</td><td>رئيسي</td></tr>
+    <tr><td>R2</td><td>التسليح الرأسي (حوائط / بغال / ركائز)</td><td>Φ${d.bar_dia}</td><td>${d.bar_spacing}</td><td>حسب الارتفاع</td><td>رأسي</td></tr>
+    <tr><td>R3</td><td>حديد التوزيع والانكماش</td><td>Φ${d.sec_dia}</td><td>${d.sec_spacing}</td><td>حسب الطول</td><td>مستقيم</td></tr>
+  `;
+
+  document.getElementById('a4-sheet-content').innerHTML = `
+    <div class="a4-header">
+      <div>
+        <div style="font-weight:800;font-size:1.05rem;color:#0f2942;">لوحة تفاصيل التسليح (A4 Sheet) — ${STRUCT_NAMES[d.type]}</div>
+        <div style="font-size:0.8rem;color:#475569;">نظام التصميم الهيدروليكي والإنشائي للمنشآت المائية | ${pOwner}</div>
+      </div>
+      <div style="text-align:left;font-size:0.78rem;">
+        <div><strong>اللوحة:</strong> ST-01</div>
+        <div><strong>التاريخ:</strong> ${pDate}</div>
+      </div>
+    </div>
+    <div style="border:1px solid #cbd5e1;padding:6px;margin-bottom:10px;">
+      ${buildSvgMarkup(true)}
+    </div>
+    <h3 style="margin:6px 0;font-size:0.9rem;color:#0f2942;">جدول حديد التسليح المبدئي (Rebar Schedule)</h3>
+    <table style="font-size:0.78rem;">
+      <thead><tr><th>رمز</th><th>العنصر / الموضع</th><th>القطر</th><th>المسافة (mm)</th><th>الطول التقديري (m)</th><th>الشكل / ملاحظة</th></tr></thead>
+      <tbody>${bbsRows}</tbody>
+    </table>
+    <div style="font-size:0.74rem;margin-top:8px;padding:6px;background:#fef3c7;border:1px solid #fcd34d;">
+      <strong>ملاحظات تنفيذية وكودية:</strong> الغطاء الخرساني = ${d.cover} mm | مقاومة الخرسانة fcu = ${d.fcu} MPa | إجهاد الخضوع fy = ${d.fy} MPa. هذه اللوحة مخرجات تصميم مبدئية آلية؛ يجب مراجعتها واعتمادها من مهندس استشاري وطبقاً لنصوص ${pCode} المعتمدة قبل التنفيذ.
+    </div>
+    <div class="a4-title-block">
+      <div><strong>المشروع:</strong> ${pName}</div>
+      <div><strong>المصمم:</strong> ${pEng}</div>
+      <div><strong>الكود:</strong> ${pCode}</div>
+      <div><strong>الحجم:</strong> A4 Ready</div>
+    </div>`;
+}
+
+function printA4Sheet() {
+  openTab('tab-a4', document.querySelectorAll('.tab')[6]);
+  renderA4Sheet();
+  document.body.classList.remove('print-report');
+  document.body.classList.add('print-a4');
+  setTimeout(() => { window.print(); document.body.classList.remove('print-a4'); }, 150);
+}
+
+function printFullReport() {
+  document.body.classList.remove('print-a4');
+  document.body.classList.add('print-report');
+  setTimeout(() => { window.print(); document.body.classList.remove('print-report'); }, 150);
+}
+
+function downloadSVG() {
+  const svgEl = document.getElementById('culvert-svg');
+  if (!svgEl) return;
+  const blob = new Blob([svgEl.outerHTML], { type: 'image/svg+xml;charset=utf-8' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${activeStruct}_rebar_section.svg`;
+  a.click();
+  showToast('تم تصدير ملف SVG بنجاح');
+}
+
+function downloadDXF() {
+  if (!lastData) return;
+  const { d, B_out, H_out } = lastData;
+  const line = (x1,y1,x2,y2,layer="0") => `0\nLINE\n8\n${layer}\n10\n${x1}\n20\n${y1}\n30\n0\n11\n${x2}\n21\n${y2}\n31\n0\n`;
+  let dxf = "0\nSECTION\n2\nENTITIES\n";
+  dxf += line(0,0,B_out,0,"CONCRETE") + line(B_out,0,B_out,H_out,"CONCRETE") + line(B_out,H_out,0,H_out,"CONCRETE") + line(0,H_out,0,0,"CONCRETE");
+  const c = d.cover / 1000;
+  dxf += line(c, H_out-c, B_out-c, H_out-c, "REBAR");
+  dxf += line(c, c, B_out-c, c, "REBAR");
+  let x = d.t_wall_ext;
+  for (let i=0; i<d.n_cells; i++) {
+    dxf += line(x,d.t_bot,x+d.B_cell,d.t_bot,"CONCRETE") + line(x+d.B_cell,d.t_bot,x+d.B_cell,d.t_bot+d.H_cell,"CONCRETE")
+        + line(x+d.B_cell,d.t_bot+d.H_cell,x,d.t_bot+d.H_cell,"CONCRETE") + line(x,d.t_bot+d.H_cell,x,d.t_bot,"CONCRETE");
+    x += d.B_cell + d.t_wall_int;
+  }
+  dxf += "0\nENDSEC\n0\nEOF\n";
+  const blob = new Blob([dxf], { type: 'application/dxf' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `${activeStruct}_section_with_rebar.dxf`;
+  a.click();
+  showToast('تم تصدير ملف DXF (بطبقات CONCRETE و REBAR)');
+}
+
+function saveProject() {
+  const list = safeGetProjects();
+  const d = getInputs();
+  list.unshift({
+    name: document.getElementById('proj_name').value,
+    type: STRUCT_NAMES[d.type],
+    info: `${d.n_cells} فتحة × ${d.L_culvert}m`,
+    date: new Date().toLocaleDateString('ar-EG'),
+    inputs: d
+  });
+  safeSetProjects(list.slice(0, 15));
+  renderSaved();
+  showToast('تم حفظ المشروع بنجاح');
+}
+
+function renderSaved() {
+  const list = safeGetProjects();
+  const tbody = document.querySelector('#saved-table tbody');
+  tbody.innerHTML = list.length ? list.map((p,i) => `
+    <tr><td>${p.name}</td><td>${p.type}</td><td>${p.info}</td><td>${p.date}</td>
+    <td><button class="btn-danger" style="padding:3px 8px;font-size:0.78rem;" onclick="delProj(${i})">حذف</button></td></tr>
+  `).join('') : '<tr><td colspan="5" style="text-align:center;color:#64748b;">لا توجد مشروعات محفوظة بعد</td></tr>';
+}
+
+function delProj(idx) {
+  const list = safeGetProjects();
+  list.splice(idx, 1);
+  safeSetProjects(list);
+  renderSaved();
+  showToast('تم حذف المشروع');
+}
+
+document.getElementById('proj_date').valueAsDate = new Date();
+renderSaved();
+runAllCalculations();
+</script>
+</body>
+</html>'''
+
+with open("egyptian_box_culvert_system-v2.html", "w", encoding="utf-8") as f:
+    f.write(html_v2)
+print("Saved egyptian_box_culvert_system-v2.html successfully.")
